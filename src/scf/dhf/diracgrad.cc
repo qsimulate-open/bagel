@@ -53,7 +53,6 @@ shared_ptr<GradFile> GradEval<Dirac>::compute(const string jobtitle, shared_ptr<
 
   // energy-weighted density matrix
   shared_ptr<ZMatrix> ecoeff = coeff->copy();
-  // coeff is in the striped format; energies of the Kramers partners are stored separately in eig and eigB
   const VectorB& eig = ref->eig();
   const VectorB& eigB = ref->eigB();
   for (int i = 0; i != ref->nocc(); ++i) {
