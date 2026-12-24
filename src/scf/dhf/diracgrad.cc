@@ -53,9 +53,13 @@ shared_ptr<GradFile> GradEval<Dirac>::compute(const string jobtitle, shared_ptr<
 
   // energy-weighted density matrix
   shared_ptr<ZMatrix> ecoeff = coeff->copy();
+  // coeff is in the striped format; energies of the Kramers partners are stored separately in eig and eigB
   const VectorB& eig = ref->eig();
-  for (int i = 0; i != 2*ref->nocc(); ++i)
-    zscal_(ecoeff->ndim(), eig(i), ecoeff->element_ptr(0, i), 1);
+  const VectorB& eigB = ref->eigB();
+  for (int i = 0; i != ref->nocc(); ++i) {
+    zscal_(ecoeff->ndim(), eig(i), ecoeff->element_ptr(0, 2*i), 1);
+    zscal_(ecoeff->ndim(), eigB(i), ecoeff->element_ptr(0, 2*i+1), 1);
+  }
   auto eden = make_shared<const ZMatrix>(*coeff ^ *ecoeff);
 
   const int nbasis = geom_->nbasis();
